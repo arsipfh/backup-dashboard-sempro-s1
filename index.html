@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Ujian Seminar Proposal Prodi Sarjana</title>
+  <meta name="author" content="instagram @gustiwahyu96">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f7f9fb;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      margin: 0; padding: 0; overflow-x: hidden;
+    }
+
+    /* ── Logo ── */
+    .logo-upn { max-width: 100px; margin-bottom: 15px; }
+
+    /* ── Dashboard Section ── */
+    .dashboard-section {
+      padding: 2rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(26,43,73,0.06);
+      margin-bottom: 2rem;
+    }
+
+    /* ── Section Title ── */
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; width: 100%; margin-bottom: 1.5rem;
+    }
+    .section-title > div:first-child {
+      flex-shrink: 0; font-size: 1.25rem; font-weight: 600; color: #343a40;
+    }
+    .section-title i { margin-right: 0.5rem; color: #007bff; }
+
+    /* ── Search & Action Buttons ── */
+    .search-container {
+      display: flex; align-items: center; gap: 0.375rem;
+      flex-wrap: nowrap; margin: 0; padding: 0;
+    }
+    .search-input {
+      height: 36px; min-height: 36px; max-height: 36px;
+      padding: 0.375rem 0.75rem; line-height: 1.5; margin: 0;
+      border: 1px solid #dee2e6; border-radius: 6px; font-size: 0.875rem;
+      width: 220px; flex-shrink: 0;
+    }
+    .search-input:focus {
+      outline: none; border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+    }
+    .btn-refresh {
+      border-radius: 5px; color: white; background: #007bff;
+      height: 36px; min-height: 36px; max-height: 36px;
+      padding: 0.375rem 0.875rem; line-height: 1.5; margin: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      white-space: nowrap; border: none; cursor: pointer;
+      transition: all 0.3s ease; font-weight: 500;
+    }
+    .btn-refresh:hover {
+      background: #0056b3; transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+    }
+    .btn-refresh i { font-size: 0.875rem; line-height: 1; margin-right: 0.25rem; }
+    .action-buttons {
+      display: flex; align-items: center; gap: 0.5rem;
+      flex-wrap: nowrap; justify-content: flex-end; flex-grow: 1; min-height: 36px;
+    }
+
+    /* ── Data Status ── */
+    .data-status {
+      background-color: #ffffff; padding: 15px; border-radius: 8px;
+      margin-bottom: 20px; text-align: center;
+      border-left: 4px solid #007bff; border-right: 1px solid #dee2e6;
+      border-top: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: none;
+    }
+    .data-status .status-content {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .data-status .data-icon { color: #007bff; font-size: 20px; }
+    .data-status .status-text { color: #343a40; font-weight: 500; font-size: 15px; }
+    .data-status .data-count {
+      background-color: #007bff; color: white;
+      padding: 4px 12px; border-radius: 4px; font-weight: 600; font-size: 14px;
+    }
+    .data-status.search-mode { border-left-color: #28a745; }
+    .data-status.search-mode .data-icon { color: #28a745; }
+    .data-status.search-mode .data-count { background-color: #28a745; }
+
+    /* ── Loading ── */
+    .loading {
+      all: initial;
+      display: block;
+      box-sizing: border-box;
+      text-align: center;
+      padding: 3rem 2rem;
+      background-color: #ffffff !important;
+      border-radius: 12px;
+      margin: 0.5rem 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: #6c757d;
+    }
+    .loading * { box-sizing: border-box; }
+    .loading .spinner-border {
+      display: inline-block;
+      width: 3rem !important; height: 3rem !important;
+      border-width: 0.3rem !important;
+      border-style: solid !important;
+      border-color: #007bff !important;
+      border-right-color: transparent !important;
+      border-radius: 50% !important;
+      animation: spin 0.75s linear infinite !important;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading p {
+      display: block;
+      margin-top: 1rem !important;
+      font-size: 0.95rem !important;
+      color: #6c757d !important;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+
+    /* ── Table ── */
+    .table-container {
+      overflow-x: auto; margin-top: 1rem; background: #ffffff;
+      border-radius: 12px; box-shadow: 0 6px 20px rgba(26,43,73,0.06);
+      width: 100%;
+    }
+    #dataTable {
+      border-collapse: separate !important; border-spacing: 0;
+      width: 100% !important; min-width: 1100px; margin-bottom: 0 !important;
+      table-layout: auto;
+    }
+    #dataTable thead th {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+      color: white !important; font-weight: 600; border: none;
+      padding: 1rem 0.75rem; white-space: nowrap;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    #dataTable thead th:first-child { border-radius: 12px 0 0 0; }
+    #dataTable thead th:last-child  { border-radius: 0 12px 0 0; }
+    #dataTable tbody td {
+      padding: 0.875rem 0.75rem; vertical-align: middle;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    #dataTable tbody tr { transition: all 0.2s ease; background: white; }
+    #dataTable tbody tr:hover {
+      background-color: #e8f0fe !important;
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(0,123,255,0.1);
+    }
+
+    .btn-status { font-weight: bold; padding: 5px 10px; font-size: 14px; border: none; }
+    .wrap-text { white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important; }
+    .btn-revisi-used { background-color: #6c757d !important; color: white !important; cursor: not-allowed !important; }
+
+    /* ── Pagination ── */
+    .pagination .page-item .page-link {
+      border-radius: 5px; margin: 0 3px; transition: all 0.3s;
+    }
+    .pagination .page-item.active .page-link {
+      background: #007bff; color: white; border: none;
+    }
+    #pagination { width: 100% !important; justify-content: flex-end !important; margin-top: 15px; }
+    #mobileNote { display: none; text-align: center; font-size: 14px; color: #6c757d; margin-top: 10px; }
+
+    /* ── Wrapper utama ── */
+    .main-wrapper {
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .section-title { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+      .section-title > div:first-child { text-align: center; }
+      .action-buttons { justify-content: center; flex-direction: column; gap: 0.75rem; }
+      .search-container { width: 100%; justify-content: center; }
+      .search-input { width: 100%; max-width: 300px; flex-grow: 1; }
+      .btn-refresh { align-self: center; width: 100%; max-width: 300px; }
+      .dashboard-section { padding: 15px; }
+      #dataTable thead th, #dataTable tbody td { font-size: 13px; padding: 8px 5px !important; }
+      .main-wrapper { padding: 0 0.75rem; }
+    }
+    @media (max-width: 576px) {
+      #mobileNote { display: block; }
+      .btn-status { font-size: 12px !important; padding: 4px 8px !important; }
+    }
+
+    /* ══ Custom Modal ══ */
+    .wp-modal-overlay {
+      display: none;
+      position: fixed !important;
+      top: 0 !important; left: 0 !important;
+      width: 100vw !important; height: 100vh !important;
+      background: rgba(0,0,0,0.55) !important;
+      z-index: 2147483647 !important;
+      justify-content: center !important; align-items: center !important;
+      overflow-y: auto !important;
+    }
+    .wp-modal-overlay.active { display: flex !important; }
+    .wp-modal-box {
+      background: #fff !important; border-radius: 10px !important;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35) !important;
+      width: 90% !important; max-width: 520px !important;
+      max-height: 90vh !important; overflow-y: auto !important;
+      position: relative !important; margin: auto !important; pointer-events: all !important;
+    }
+    .wp-modal-box.wp-modal-lg { max-width: 860px !important; }
+    .wp-modal-header {
+      display: flex !important; justify-content: space-between !important;
+      align-items: center !important; padding: 1rem 1.25rem !important;
+      border-bottom: 1px solid #dee2e6 !important; background: #f8f9fa !important;
+      border-radius: 10px 10px 0 0 !important; position: sticky !important;
+      top: 0 !important; z-index: 10 !important;
+    }
+    .wp-modal-header h5 { margin: 0 !important; font-size: 1.1rem !important; font-weight: 600 !important; }
+    .wp-modal-close {
+      background: white !important; color: black !important; border: none !important;
+      border-radius: 50% !important; width: 32px !important; height: 32px !important;
+      font-size: 1.2rem !important; cursor: pointer !important;
+      display: flex !important; align-items: center !important; justify-content: center !important;
+      line-height: 1 !important; flex-shrink: 0 !important; pointer-events: all !important;
+    }
+    .wp-modal-body { padding: 1.25rem !important; pointer-events: all !important; }
+    .wp-modal-body.scrollable { max-height: 65vh !important; overflow-y: auto !important; }
+    .wp-modal-footer {
+      padding: 0.75rem 1.25rem !important; border-top: 1px solid #dee2e6 !important;
+      display: flex !important; justify-content: flex-end !important; gap: 0.5rem !important;
+      background: #f8f9fa !important; border-radius: 0 0 10px 10px !important;
+      position: sticky !important; bottom: 0 !important;
+    }
+    .wp-modal-footer button, .wp-modal-body button,
+    .wp-modal-body select, .wp-modal-body input, .wp-modal-body a {
+      pointer-events: all !important; cursor: pointer !important;
+    }
+    .swal2-container { z-index: 2147483648 !important; }
+    .swal2-popup { z-index: 2147483649 !important; }
+
+    /* ══ Jadwal Modal ══ */
+    .jadwal-header-bar {
+      background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+      padding: 1rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-radius: 10px 10px 0 0;
+    }
+    .jadwal-header-bar h5 {
+      color: #fff; margin: 0; font-size: 15px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .jadwal-modal-close {
+      background: rgba(255,255,255,0.15); border: none; border-radius: 50%;
+      width: 30px; height: 30px; color: #fff; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; line-height: 1;
+    }
+    .jadwal-modal-close:hover { background: rgba(255,255,255,0.3); }
+
+    .jd-section { margin-bottom: 12px; }
+    .jd-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: #6b7280; margin-bottom: 6px;
+    }
+    .jd-datetime-card {
+      background: #e8f0fe; border: 1px solid #c3d9fb; border-radius: 10px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+    }
+    .jd-datetime-icon {
+      width: 40px; height: 40px; background: #1a56db; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 20px; flex-shrink: 0;
+    }
+    .jd-day { font-size: 10px; color: #2563eb; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .jd-date { font-size: 14px; font-weight: 700; color: #1e3a8a; margin: 2px 0; }
+    .jd-time { font-size: 12px; color: #3b82f6; }
+
+    .jd-countdown {
+      background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;
+      padding: 10px 14px; display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+    }
+    .jd-cd-label {
+      font-size: 11px; color: #92400e; font-weight: 600;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .jd-cd-blocks { display: flex; gap: 6px; }
+    .jd-cd-block {
+      text-align: center; background: #ea580c; border-radius: 7px;
+      padding: 3px 8px; min-width: 40px;
+    }
+    .jd-cd-num { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .jd-cd-lbl { font-size: 9px; color: rgba(255,255,255,0.8); text-transform: uppercase; }
+    .jd-cd-done { font-size: 13px; font-weight: 700; color: #ea580c; }
+
+    .jd-zoom-card {
+      background: #def7ec; border: 1px solid #a7f3d0; border-radius: 10px;
+      padding: 11px 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .jd-zoom-info { flex: 1; min-width: 0; }
+    .jd-zoom-lbl {
+      font-size: 10px; font-weight: 700; color: #065f46; text-transform: uppercase;
+      letter-spacing: 0.05em; display: flex; align-items: center; gap: 5px; margin-bottom: 4px;
+    }
+    .jd-zoom-url { font-size: 12px; color: #047857; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .jd-zoom-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .jd-btn-copy {
+      background: #fff; border: 1px solid #6ee7b7; border-radius: 7px;
+      padding: 5px 10px; font-size: 11px; font-weight: 600; color: #065f46;
+      cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .jd-btn-copy:hover, .jd-btn-copy.copied { background: #d1fae5; }
+    .jd-btn-open {
+      background: #057a55; border: none; border-radius: 7px; padding: 5px 10px;
+      font-size: 11px; font-weight: 600; color: #fff; cursor: pointer;
+      display: flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .jd-btn-open:hover { background: #046c4e; }
+
+    .jd-penguji-wrap {
+      background: #f8f9fc; border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; overflow: hidden;
+    }
+    .jd-penguji-head {
+      padding: 8px 14px; background: #eef2ff; border-bottom: 1px solid #c7d7fa;
+      font-size: 10px; font-weight: 700; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .jd-penguji-row {
+      display: flex; align-items: center; padding: 9px 14px;
+      border-bottom: 1px solid rgba(0,0,0,0.06); gap: 10px;
+    }
+    .jd-penguji-row:last-child { border-bottom: none; }
+    .jd-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .jd-av-red   { background: #fde8e8; color: #c81e1e; }
+    .jd-av-blue  { background: #e8f0fe; color: #1a56db; }
+    .jd-av-green { background: #def7ec; color: #057a55; }
+    .jd-role { font-size: 10px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .jd-name { font-size: 13px; font-weight: 600; color: #111827; }
+
+    .jd-footer {
+      padding: 0.75rem 1.25rem; background: #f8f9fc; border-top: 1px solid rgba(0,0,0,0.08);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-radius: 0 0 10px 10px; position: sticky; bottom: 0;
+    }
+    .jd-btn-cal {
+      background: #fff; border: 1px solid #d1d5db; border-radius: 8px;
+      padding: 7px 14px; font-size: 12px; font-weight: 600; color: #374151;
+      cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.15s;
+    }
+    .jd-btn-cal:hover { background: #f3f4f6; }
+    .jd-btn-tutup {
+      background: #1a56db; border: none; border-radius: 8px; padding: 7px 22px;
+      font-size: 12px; font-weight: 600; color: #fff; cursor: pointer; transition: background 0.15s;
+    }
+    .jd-btn-tutup:hover { background: #1e429f; }
+
+    /* ── Revision file styles ── */
+    .file-type-info { font-size: 12px; color: #6c757d; margin-top: 5px; }
+    .revision-file-item {
+      background-color: #f8f9fa; padding: 15px; border-radius: 8px;
+      margin-bottom: 15px; border: 1px solid #dee2e6; position: relative;
+    }
+    .revision-file-item:last-child { margin-bottom: 10px; }
+    .remove-file-btn {
+      position: absolute; top: 10px; right: 10px; background: #dc3545;
+      color: white; border: none; border-radius: 50%; width: 24px; height: 24px;
+      font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .remove-file-btn:hover { background: #c82333; }
+    .add-file-btn { margin-top: 10px; margin-bottom: 20px; }
+    .revision-number-badge {
+      font-size: 10px; padding: 2px 6px; margin-left: 5px; border-radius: 10px;
+      background-color: #17a2b8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-wrapper mt-4">
+
+    <!-- ── Header ── -->
+    <div class="py-4 text-center">
+      <img src="https://hukum.upnvj.ac.id/wp-content/uploads/2025/10/WhatsApp-Image-2025-10-14-at-13.45.20-1.png"
+           alt="Logo UPNVJ" class="logo-upn" style="width:10%;">
+      <h3 class="fw-bold mb-2">Dashboard Ujian Seminar Proposal</h3>
+      <p class="text-muted">Program Studi Hukum Program Sarjana<br>
+        Fakultas Hukum Universitas Pembangunan Nasional "Veteran" Jakarta
+      </p>
+    </div>
+
+    <!-- ── Dashboard Section ── -->
+    <div class="dashboard-section">
+      <div class="section-title">
+        <div>
+          <i class="bi bi-table"></i> Data Pendaftaran
+        </div>
+        <div class="action-buttons">
+          <div class="search-container">
+            <input type="text" class="search-input" id="searchInput"
+                   placeholder="Cari nama atau NIM..." onkeyup="filterTable()">
+          </div>
+          <button class="btn-refresh" onclick="refreshData()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Status data -->
+      <div id="dataStatus" class="data-status">
+        <div class="status-content">
+          <span class="data-icon">
+            <i class="bi bi-people-fill" style="font-size:18px;"></i>
+          </span>
+          <span class="status-text" id="statusText">Total Mahasiswa Pendaftar Sampai Saat Ini</span>
+          <span class="data-count" id="dataCount">0</span>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div id="loading" class="loading">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Memuat data pendaftaran...</p>
+      </div>
+
+      <!-- Table -->
+      <div class="table-container" id="tableContainer" style="display:none;">
+        <table id="dataTable" class="table table-hover table-striped">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <p id="mobileNote">Geser ke samping untuk melihat detail status</p>
+
+      <nav>
+        <ul id="pagination" class="pagination justify-content-center mt-3" style="display:none;"></ul>
+      </nav>
+    </div>
+  </div>
+
+
+  <!-- ══ MODAL JADWAL ══ -->
+  <div class="wp-modal-overlay" id="wpJadwalOverlay" onclick="wpCloseJadwal(event)">
+    <div class="wp-modal-box" onclick="event.stopPropagation()" style="padding:0; overflow:hidden;">
+      <div class="jadwal-header-bar">
+        <h5>
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" stroke="white" stroke-width="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Jadwal Ujian Seminar Proposal
+        </h5>
+        <button class="jadwal-modal-close" onclick="wpCloseJadwal()">×</button>
+      </div>
+      <div class="wp-modal-body scrollable" id="wpJadwalBody" style="padding:1.25rem;"></div>
+      <div class="jd-footer">
+        <button class="jd-btn-cal" id="jdCalBtn" onclick="jadwalAddToCalendar()">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Tambah ke Kalender
+        </button>
+        <button class="jd-btn-tutup" onclick="wpCloseJadwal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ MODAL REVISI ══ -->
+  <div class="wp-modal-overlay" id="wpRevisiOverlay" onclick="wpCloseRevisi(event)">
+    <div class="wp-modal-box wp-modal-lg" onclick="event.stopPropagation()">
+      <div class="wp-modal-header">
+        <h5><i class="bi bi-arrow-repeat me-2"></i>Upload Revisi File</h5>
+        <button class="wp-modal-close" onclick="wpCloseRevisi()">×</button>
+      </div>
+      <div class="wp-modal-body scrollable">
+        <div class="row">
+          <div class="col-md-6">
+            <form id="revisionForm">
+              <div class="mb-3">
+                <label class="form-label">NIM</label>
+                <input type="text" id="revisionNim" class="form-control" disabled>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Nama</label>
+                <input type="text" id="revisionNama" class="form-control" disabled>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Permintaan Revisi dari Dikjar</label>
+                <input type="text" id="revisionRequest" class="form-control" disabled>
+              </div>
+              <div id="revisionFilesContainer">
+                <div class="revision-file-item" id="fileItem_1">
+                  <button type="button" class="remove-file-btn"
+                          onclick="removeRevisionFile('fileItem_1')" style="display:none;">×</button>
+                  <div class="mb-3">
+                    <label class="form-label">File yang akan direvisi</label>
+                    <select class="form-select revision-field" onchange="updateFileAccept(this)">
+                      <option value="">Pilih file...</option>
+                      <option value="khs">KHS (Kartu Hasil Studi)</option>
+<option value="kst">KST (Kartu Studi Tetap)</option>
+<option value="turnitin">Turnitin (Maks. 25%)</option>
+<option value="toefl">Sertifikat TOEFL</option>
+<option value="naskah">Naskah Seminar Proposal</option>
+<option value="ppt">PPT Presentasi</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">File Revisi</label>
+                    <input type="file" class="form-control revision-file-input" required>
+                    <small class="form-text text-muted">File lama akan otomatis diganti dengan yang baru</small>
+                    <div class="file-type-info"></div>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm add-file-btn"
+                      onclick="addRevisionFile()" id="addFileBtn">
+                <i class="bi bi-plus-circle me-1"></i> Tambah Dokumen Lain
+              </button>
+              <div class="alert alert-info mt-3">
+                <small>
+                  <strong>Catatan:</strong> Anda hanya dapat melakukan 1x submit revisi untuk permintaan ini.
+                </small>
+              </div>
+            </form>
+          </div>
+          <div class="col-md-6">
+            <div class="alert alert-warning">
+              <h4 class="alert-heading">Persyaratan Ujian Seminar Proposal</h4>
+              <p>Rincian persyaratan dokumen:</p>
+              <ol>
+  <li>Kartu Hasil Studi (KHS)</li>
+  <li>Kartu Studi Tetap (KST)</li>
+  <li>Turnitin (Similaritas Maks. 25%)</li>
+  <li>Sertifikat TOEFL / Bukti Kursus</li>
+  <li>Naskah Seminar Proposal</li>
+  <li>File Presentasi (PPT)</li>
+</ol>
+              <hr>
+              <p class="mb-0"><strong>Perhatian!</strong> Pastikan semua file memenuhi kriteria yang telah ditentukan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wp-modal-footer">
+        <button class="btn btn-secondary" onclick="wpCloseRevisi()">Batal</button>
+        <button class="btn btn-primary" id="submitRevisionBtn" onclick="submitMultipleRevisions()">
+          Upload Semua Revisi
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const endpointUrl = "https://script.google.com/macros/s/AKfycbx8N_K7PEFKMPQVhvN1li2Ar7UN3PB-WEgkiTWyFUokhOtlbWEsuND7Kj-v-aBBPRGOAQ/exec?format=json";
+    const POST_URL    = "https://script.google.com/macros/s/AKfycbx8N_K7PEFKMPQVhvN1li2Ar7UN3PB-WEgkiTWyFUokhOtlbWEsuND7Kj-v-aBBPRGOAQ/exec";
+
+    // Indeks kolom
+    const visibleIndices = [3, 4, 5, 6, 7];
+    const keteranganIndex      = 8;
+    const jadwalIndex          = 9;
+    const bapIndex             = 10;
+    const revisiIndex          = 11;
+    const keteranganRevisiIndex = 12;
+
+    const itemsPerPage = 10;
+    let currentPage = 1, dataRows = [], filteredRows = [], isSearching = false;
+    const checkColumns   = [1, 2, 3, 4, 5, 6, 7];
+
+    const revisionFileConfig = {
+  'khs':      { accept: '.pdf',            maxSize: 2*1024*1024, info: 'Hanya file PDF (Maksimal 2MB)' },
+  'kst':      { accept: '.pdf',            maxSize: 2*1024*1024, info: 'Hanya file PDF (Maksimal 2MB)' },
+  'turnitin': { accept: '.pdf',            maxSize: 5*1024*1024, info: 'Hanya file PDF (Maksimal 5MB)' },
+  'toefl':    { accept: '.pdf',            maxSize: 2*1024*1024, info: 'Hanya file PDF (Maksimal 2MB)' },
+  'naskah':   { accept: '.pdf,.doc,.docx', maxSize: 5*1024*1024, info: 'Hanya file PDF, DOC, DOCX (Maksimal 5MB)' },
+  'ppt':      { accept: '.ppt,.pptx',      maxSize: 5*1024*1024, info: 'Hanya file PPT, PPTX (Maksimal 5MB)' }
+};
+
+    let fileCounter = 1, currentRevisionRequest = '', selectedFields = new Set();
+    let _jadwalExamDate = null, _jadwalCountdownInterval = null, _jadwalZoomUrl = '';
+
+    // ── Helpers ──
+    function isRevisionRequested(t) {
+      if (!t || t.toString().trim() === "") return false;
+      return /revisi\d*/i.test(t.toString().toLowerCase());
+    }
+    function isRevisionDoneForRequest(t, k) {
+      if (!t || t.toString().trim() === "" || !k || k.toString().trim() === "") return false;
+      return new RegExp(`\\[${t.toString().toLowerCase().trim()}\\]`, 'i').test(k.toString().toLowerCase());
+    }
+    function getRevisionNumber(t) {
+      if (!t) return 0;
+      const m = t.toString().toLowerCase().match(/revisi(\d*)/);
+      return m && m[1] ? parseInt(m[1]) || 1 : 1;
+    }
+    function isAllVisibleEmpty(row) {
+      return checkColumns.every(i => !row[i] || row[i].toString().trim() === "");
+    }
+
+    // ── Fetch Data ──
+    function fetchData(url = endpointUrl) {
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("loading").style.display        = "none";
+          document.getElementById("tableContainer").style.display = "block";
+          document.getElementById("pagination").style.display     = "flex";
+          document.getElementById("dataStatus").style.display     = "block";
+
+          if (!Array.isArray(data) || data.length < 2) {
+            document.getElementById("dataStatus").innerHTML = "<span class='text-danger'>Data tidak valid atau kosong.</span>";
+            return;
+          }
+
+          // Header
+          const head = document.getElementById("tableHead");
+          head.innerHTML = "";
+          const trh = document.createElement("tr");
+
+// Kolom gabungan Mahasiswa di posisi pertama
+const thMhs = document.createElement("th");
+thMhs.textContent = "Mahasiswa";
+trh.appendChild(thMhs);
+
+visibleIndices.forEach(idx => {
+  const th = document.createElement("th");
+  th.textContent = data[0][idx];
+  trh.appendChild(th);
+});
+          ["Keterangan","Jadwal Ujian","BAP","Link Revisi"].forEach(label => {
+            const th = document.createElement("th");
+            th.textContent = label;
+            trh.appendChild(th);
+          });
+          head.appendChild(trh);
+
+          // Rows
+          dataRows = [];
+          for (let i = 1; i < data.length; i++) {
+            const row = data[i];
+            if (isAllVisibleEmpty(row)) continue;
+            const tr = document.createElement("tr");
+            tr.classList.add("data-row");
+
+            // SESUDAH
+const nama = (row[2] || "").toString();
+const nim  = (row[1] || "").toString();
+
+// Kolom gabungan Mahasiswa
+const tdMhs = document.createElement("td");
+tdMhs.innerHTML = `
+  <div style="font-weight:600;color:#212529;font-size:13px;">${nama}</div>
+  <div style="font-size:11px;color:#6c757d;margin-top:2px;">
+    <i class="bi bi-person-badge me-1"></i>${nim}
+  </div>`;
+tr.appendChild(tdMhs);
+
+// Kolom visible biasa (tanpa NIM & Nama karena sudah digabung)
+visibleIndices.forEach(idx => {
+  const td = document.createElement("td");
+  td.textContent = row[idx];
+  tr.appendChild(td);
+});
+
+            // Keterangan
+            const tdK = document.createElement("td");
+            let k = row[keteranganIndex];
+            if (!k || k.toString().trim() === "") k = "Menunggu Respon";
+            const isDefault = (k === "Menunggu Respon");
+            tdK.innerHTML = `<span style="font-weight:normal;" class="btn ${isDefault ? 'btn-warning' : 'btn-primary'} btn-status${k.length > 23 ? ' wrap-text' : ''}">${k}</span>`;
+            tr.appendChild(tdK);
+
+            // Jadwal
+            const tdJ = document.createElement("td");
+            const rawSchedule = (row[jadwalIndex] || "").trim();
+            if (!rawSchedule) {
+              tdJ.innerHTML = `<button style="font-weight:normal;" class="btn btn-secondary btn-status">Belum Ada Jadwal</button>`;
+            } else {
+              const isFormatted = rawSchedule.includes("\n") ||
+                /^(Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu),\s+\d{1,2}\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+\d{4}\s+Pukul\s+\d{2}:\d{2}/i.test(rawSchedule);
+              if (isFormatted) {
+                let loc = "";
+                if (rawSchedule.includes("\n")) {
+                  const parts = rawSchedule.split("\n");
+                  loc = parts.slice(1).join(" ").trim();
+                }
+                tdJ.innerHTML = `<button style="font-weight:normal;" class="btn btn-danger btn-status"
+                  data-schedule="${rawSchedule.replace(/"/g,'&quot;')}"
+                  data-location="${loc.replace(/"/g,'&quot;')}"
+                  onclick="showSchedule(this)">
+                  <i class="bi bi-calendar-event me-1"></i>Lihat Jadwal</button>`;
+              } else {
+                let disp = rawSchedule;
+                if (disp.length > 50) disp = disp.substring(0, 47) + '...';
+                tdJ.innerHTML = `<button style="font-weight:normal;"
+                  class="btn btn-danger btn-status${disp.length > 23 ? ' wrap-text' : ''}"
+                  title="${rawSchedule.replace(/"/g,'&quot;')}">${disp}</button>`;
+              }
+            }
+            tr.appendChild(tdJ);
+
+            // BAP
+            const tdB = document.createElement("td");
+            const bapLink = (row[bapIndex] || "").trim();
+            if (!bapLink) {
+              tdB.innerHTML = `<button style="font-weight:normal;" class="btn btn-secondary btn-status">Belum Tersedia</button>`;
+            } else if (/^(https?:\/\/|www\.)/i.test(bapLink)) {
+              const rawUrl = bapLink.startsWith('http') ? bapLink : 'https://' + bapLink;
+const finalUrl = sanitizeDriveUrl(rawUrl);
+              tdB.innerHTML = `<a href="${finalUrl}" target="_blank" rel="noopener noreferrer"
+                class="btn btn-success btn-status" style="font-weight:normal;">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Lihat BAP</a>`;
+            } else {
+              tdB.innerHTML = `<span class="btn btn-warning btn-status" style="font-weight:normal;cursor:default;">${bapLink}</span>`;
+            }
+            tr.appendChild(tdB);
+
+            // Revisi
+            const tdR = document.createElement("td");
+            const rVal  = row[revisiIndex];
+            const kRVal = row[keteranganRevisiIndex] || "";
+            const hasRR = isRevisionRequested(rVal);
+            const rDone = isRevisionDoneForRequest(rVal, kRVal);
+            const rNum  = getRevisionNumber(rVal);
+            // ✅ DENGAN INI
+if (hasRR && !rDone) {
+  tdR.innerHTML = `<button class="btn btn-danger btn-sm btn-revisi-action"
+    data-nim="${nim.replace(/"/g,'&quot;')}"
+    data-nama="${nama.replace(/"/g,'&quot;')}"
+    data-rval="${(rVal||'').replace(/"/g,'&quot;')}"
+    style="font-weight:normal;">
+    <i class="bi bi-arrow-clockwise me-1"></i>${rNum > 1 ? `Revisi Ke ${rNum}` : 'Revisi Disini'}</button>`;
+} else if (rDone) {
+              tdR.innerHTML = `<button class="btn btn-secondary btn-sm btn-revisi-used" disabled style="font-weight:normal;">
+                <i class="bi bi-check-circle me-1"></i>Sudah Revisi</button>`;
+            } else {
+              tdR.innerHTML = rVal && rVal.toString().trim() !== ""
+                ? `<small class="text-muted">${rVal.substring(0,30)}${rVal.length > 30 ? '...' : ''}</small>`
+                : '-';
+            }
+            tr.appendChild(tdR);
+
+            dataRows.push(tr);
+          }
+
+          dataRows.reverse();
+          currentPage = 1;
+          updateDataStatus();
+          updateTable();
+        })
+        .catch(() => {
+          document.getElementById("loading").innerHTML =
+            `<p style="color:#dc3545;font-family:sans-serif;">Gagal memuat data. Silakan refresh halaman.</p>`;
+        });
+    }
+
+    // ── Data Status ──
+    function updateDataStatus() {
+      const total = isSearching ? filteredRows.length : dataRows.length;
+      document.getElementById('dataCount').textContent = total.toLocaleString();
+      if (isSearching) {
+        document.getElementById('statusText').textContent = 'Hasil Pencarian';
+        document.getElementById('dataStatus').classList.add('search-mode');
+      } else {
+        document.getElementById('statusText').textContent = 'Total Mahasiswa Pendaftar Sampai Saat Ini';
+        document.getElementById('dataStatus').classList.remove('search-mode');
+      }
+      document.getElementById('dataStatus').style.display = total > 0 ? 'block' : 'none';
+    }
+
+    // ── Search ──
+    function filterTable() {
+      const kw = document.getElementById("searchInput").value.toLowerCase().trim();
+      if (!kw) { clearSearch(); return; }
+      filteredRows = dataRows.filter(r => {
+  const tds = r.getElementsByTagName("td");
+  return tds[0].textContent.toLowerCase().includes(kw);
+});
+      isSearching = true; currentPage = 1;
+      updateDataStatus(); updateTable();
+      document.querySelector('.table-container').scrollTop = 0;
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      isSearching = false; currentPage = 1;
+      updateDataStatus(); updateTable();
+    }
+
+    function refreshData() {
+      dataRows = []; filteredRows = []; isSearching = false;
+      document.getElementById("tableHead").innerHTML = "";
+      document.getElementById("tableBody").innerHTML = "";
+      document.getElementById("pagination").innerHTML = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("loading").style.display        = "block";
+      document.getElementById("tableContainer").style.display = "none";
+      document.getElementById("pagination").style.display     = "none";
+      document.getElementById("dataStatus").style.display     = "none";
+      fetchData(endpointUrl + "&nocache=" + Date.now());
+    }
+
+    // ── Table & Pagination ──
+    function updateTable() {
+      const tb = document.getElementById("tableBody");
+      tb.innerHTML = "";
+      const rowsToShow = isSearching ? filteredRows : dataRows;
+      const start = (currentPage - 1) * itemsPerPage;
+      const pageData = rowsToShow.slice(start, start + itemsPerPage);
+      if (pageData.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = visibleIndices.length + 5;
+        td.className = "text-center py-4 text-muted";
+        td.textContent = isSearching ? "Tidak ditemukan data yang sesuai" : "Tidak ada data";
+        tr.appendChild(td); tb.appendChild(tr);
+      } else {
+        pageData.forEach(r => tb.appendChild(r.cloneNode(true)));
+      }
+      updatePagination();
+    }
+
+    function updatePagination() {
+      const rowsToShow = isSearching ? filteredRows : dataRows;
+      const totalPages = Math.ceil(rowsToShow.length / itemsPerPage);
+      const pc = document.getElementById("pagination");
+      pc.innerHTML = "";
+      if (totalPages <= 1) { pc.style.display = "none"; return; }
+      pc.style.display = "flex";
+      const maxP = 5;
+      let startP = Math.max(1, currentPage - Math.floor(maxP / 2));
+      let endP   = Math.min(totalPages, startP + maxP - 1);
+      startP = Math.max(1, endP - maxP + 1);
+      if (currentPage > 1) {
+        const li = document.createElement("li"); li.className = "page-item";
+        li.innerHTML = `<a class="page-link" href="#">&laquo;</a>`;
+        li.onclick = () => changePage(1); pc.appendChild(li);
+      }
+      for (let i = startP; i <= endP; i++) {
+        const li = document.createElement("li");
+        li.className = `page-item ${i === currentPage ? "active" : ""}`;
+        li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+        li.onclick = () => changePage(i); pc.appendChild(li);
+      }
+      if (currentPage < totalPages) {
+        const li = document.createElement("li"); li.className = "page-item";
+        li.innerHTML = `<a class="page-link" href="#">&raquo;</a>`;
+        li.onclick = () => changePage(totalPages); pc.appendChild(li);
+      }
+    }
+
+    function changePage(p) {
+      currentPage = p; updateTable();
+      document.querySelector('.table-container').scrollTop = 0;
+    }
+
+    // ── Schedule Modal ──
+    function showSchedule(btn) {
+      const raw = btn.getAttribute("data-schedule") || "";
+      let tanggalWaktu = "", zoomLink = "", ketuaPenguji = "", penguji1 = "", dosenPembimbing = "";
+
+      if (raw.includes("\n")) {
+        const lines = raw.split("\n").map(l => l.trim()).filter(l => l);
+        tanggalWaktu = lines[0];
+        lines.slice(1).forEach(line => {
+          let m;
+          if ((m = line.match(/Link Zoom(?:\/Google Meets?)? Ujian\s*:\s*(.+)/i))) zoomLink = m[1].trim();
+          if ((m = line.match(/Ketua Penguji\s*:\s*(.+)/i)))                        ketuaPenguji = m[1].trim();
+          if ((m = line.match(/Penguji 1\s*:\s*(.+)/i)))                            penguji1 = m[1].trim();
+          if ((m = line.match(/Dosen Pembimbing\s*:\s*(.+)/i)))                     dosenPembimbing = m[1].trim();
+        });
+      } else if (/^\d{4}-\d{2}-\d{2}T/.test(raw)) {
+        const d = new Date(raw);
+        const hari = d.toLocaleDateString("id-ID", { weekday: "long" });
+        const tgl  = d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+        const jam  = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
+        tanggalWaktu = `${hari}, ${tgl} Pukul ${jam.replace(".",":")} WIB`;
+        zoomLink = btn.getAttribute("data-location") || "";
+      } else {
+        tanggalWaktu = raw;
+      }
+
+      tanggalWaktu = tanggalWaktu.replace(/\bWIB\s+WIB\b/gi, "WIB");
+      _jadwalExamDate = parseTanggalIndonesia(tanggalWaktu);
+      _jadwalZoomUrl  = (zoomLink.match(/(https?:\/\/[^\s]+)/i) || [])[1] || "";
+
+      let dayName = "", fullDate = "", timeStr = "";
+      const dtMatch = tanggalWaktu.match(/^(\w+),?\s+([\d\w\s]+?)\s+Pukul\s+([\d:.]+)\s*WIB/i);
+      if (dtMatch) { dayName = dtMatch[1]; fullDate = dtMatch[2].trim(); timeStr = "Pukul " + dtMatch[3] + " WIB"; }
+      else { fullDate = tanggalWaktu; }
+
+      function initials(name) {
+        if (!name) return "?";
+        return name.split(" ").filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join("");
+      }
+
+      const cdHtml = `
+        <div class="jd-countdown" id="jdCountdownWrap">
+          <div class="jd-cd-label">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" stroke="#92400e" stroke-width="2"/>
+              <path d="M12 7v5l3 3" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Hitung mundur ujian
+          </div>
+          <div class="jd-cd-blocks" id="jdCdBlocks">
+            <div class="jd-cd-block"><div class="jd-cd-num" id="jdCdH">--</div><div class="jd-cd-lbl">jam</div></div>
+            <div class="jd-cd-block"><div class="jd-cd-num" id="jdCdM">--</div><div class="jd-cd-lbl">mnt</div></div>
+            <div class="jd-cd-block"><div class="jd-cd-num" id="jdCdS">--</div><div class="jd-cd-lbl">dtk</div></div>
+          </div>
+        </div>`;
+
+      // H+1 logic: sembunyikan link jika sudah lewat 1 hari dari waktu ujian
+      const now = new Date();
+      const linkExpiry = _jadwalExamDate ? new Date(_jadwalExamDate.getTime() + 24 * 60 * 60 * 1000) : null;
+      const isLinkExpired = linkExpiry ? now >= linkExpiry : false;
+
+      let zoomHtml = "";
+      if (_jadwalZoomUrl) {
+        if (isLinkExpired) {
+          zoomHtml = `
+            <div class="jd-section">
+              <div class="jd-label">Link ujian</div>
+              <div style="background:#f3f4f6;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
+                <div style="width:36px;height:36px;background:#e5e7eb;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg width="18" height="18" fill="none" viewBox="0 0 24 24">
+                    <rect x="3" y="11" width="18" height="11" rx="2" stroke="#9ca3af" stroke-width="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;">Link Ujian</div>
+                  <div style="font-size:12px;color:#9ca3af;">Link tidak lagi ditampilkan karena ujian telah selesai.</div>
+                </div>
+              </div>
+            </div>`;
+        } else {
+          zoomHtml = `
+            <div class="jd-section">
+              <div class="jd-label">Link ujian</div>
+              <div class="jd-zoom-card">
+                <div class="jd-zoom-info">
+                  <div class="jd-zoom-lbl">
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24">
+                      <path d="M15 10l4.553-2.069A1 1 0 0 1 21 8.87v6.26a1 1 0 0 1-1.447.894L15 14M4 8h11v8H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"
+                        stroke="#065f46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Zoom / Google Meet
+                  </div>
+                  <div class="jd-zoom-url" id="jdZoomUrlText" title="${_jadwalZoomUrl}">${_jadwalZoomUrl}</div>
+                </div>
+                <div class="jd-zoom-actions">
+                  <button class="jd-btn-copy" id="jdCopyBtn" onclick="jdCopyZoom()">
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24">
+                      <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    Salin
+                  </button>
+                  <a class="jd-btn-open" href="${_jadwalZoomUrl}" target="_blank" rel="noopener noreferrer">
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"
+                        stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Buka
+                  </a>
+                </div>
+              </div>
+            </div>`;
+        }
+      } else if (zoomLink && !isLinkExpired) {
+        zoomHtml = `<div class="jd-section"><div class="jd-label">Lokasi / Link</div>
+          <div style="background:#f8f9fc;border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:10px 14px;font-size:13px;">${zoomLink}</div></div>`;
+      }
+
+      let pengujiHtml = "";
+      if (ketuaPenguji || penguji1 || dosenPembimbing) {
+        let rows = "";
+        if (ketuaPenguji)    rows += `<div class="jd-penguji-row"><div class="jd-avatar jd-av-red">${initials(ketuaPenguji)}</div><div><div class="jd-role">Ketua Penguji</div><div class="jd-name">${ketuaPenguji}</div></div></div>`;
+        if (penguji1)        rows += `<div class="jd-penguji-row"><div class="jd-avatar jd-av-blue">${initials(penguji1)}</div><div><div class="jd-role">Penguji 1</div><div class="jd-name">${penguji1}</div></div></div>`;
+        if (dosenPembimbing) rows += `<div class="jd-penguji-row"><div class="jd-avatar jd-av-green">${initials(dosenPembimbing)}</div><div><div class="jd-role">Dosen Pembimbing</div><div class="jd-name">${dosenPembimbing}</div></div></div>`;
+        pengujiHtml = `
+          <div class="jd-section">
+            <div class="jd-penguji-wrap">
+              <div class="jd-penguji-head">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                    stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Tim Penguji
+              </div>
+              ${rows}
+            </div>
+          </div>`;
+      }
+
+      document.getElementById('jdCalBtn').style.display = _jadwalExamDate ? 'flex' : 'none';
+      document.getElementById("wpJadwalBody").innerHTML = `
+        <div class="jd-section">
+          <div class="jd-label">Tanggal &amp; waktu</div>
+          <div class="jd-datetime-card">
+            <div class="jd-datetime-icon">📅</div>
+            <div>
+              ${dayName ? `<div class="jd-day">${dayName}</div>` : ''}
+              <div class="jd-date">${fullDate}</div>
+              ${timeStr ? `<div class="jd-time">${timeStr}</div>` : ''}
+            </div>
+          </div>
+        </div>
+        ${cdHtml}
+        ${zoomHtml}
+        ${pengujiHtml}`;
+
+      wpOpenJadwal();
+      startJadwalCountdown();
+    }
+
+    function parseTanggalIndonesia(str) {
+      if (!str) return null;
+      const bulanMap = { januari:0,februari:1,maret:2,april:3,mei:4,juni:5,
+        juli:6,agustus:7,september:8,oktober:9,november:10,desember:11 };
+      let s = str.replace(/,/g,' ').replace(/\s+/g,' ').trim();
+
+      // Format 1: "14 April 2026 Pukul 09.00" atau "14 April 2026 Pukul 09:00"
+      let m = s.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s+[Pp]ukul\s+(\d{1,2})[.:](\d{2})/i);
+      if (m) { const bln = bulanMap[m[2].toLowerCase()]; if (bln !== undefined) return new Date(+m[3],bln,+m[1],+m[4],+m[5],0); }
+
+      // Format 2: tanpa kata "Pukul" — "14 April 2026 09.00" atau "14 April 2026 09:00"
+      m = s.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s+(\d{1,2})[.:](\d{2})/i);
+      if (m) { const bln = bulanMap[m[2].toLowerCase()]; if (bln !== undefined) return new Date(+m[3],bln,+m[1],+m[4],+m[5],0); }
+
+      // Format 3: numerik "14/04/2026 09:00" atau "14-04-2026 09.00"
+      m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\s+(\d{1,2})[.:](\d{2})/);
+      if (m) return new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5], 0);
+
+      // Format 4: ISO "2026-04-14T09:00:00"
+      if (/^\d{4}-\d{2}-\d{2}T/.test(str.trim())) { const d = new Date(str.trim()); if (!isNaN(d)) return d; }
+
+      // Format 5: fallback — cari angka jam di mana saja dalam string
+      m = s.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}).*?(\d{1,2})[.:](\d{2})\s*(?:WIB|WITA|WIT)?/i);
+      if (m) { const bln = bulanMap[m[2].toLowerCase()]; if (bln !== undefined) return new Date(+m[3],bln,+m[1],+m[4],+m[5],0); }
+
+      return null;
+    }
+
+    function startJadwalCountdown() {
+      if (_jadwalCountdownInterval) clearInterval(_jadwalCountdownInterval);
+      const wrap = document.getElementById('jdCountdownWrap');
+      if (!wrap) return;
+      if (!_jadwalExamDate || isNaN(_jadwalExamDate.getTime())) {
+        wrap.innerHTML = `<div style="width:100%;"><div class="jd-cd-label" style="color:#9ca3af;">⚠️ Format waktu tidak dikenali</div></div>`;
+        return;
+      }
+      function tick() {
+        const diff = _jadwalExamDate - new Date();
+        const hEl = document.getElementById('jdCdH');
+        const mEl = document.getElementById('jdCdM');
+        const sEl = document.getElementById('jdCdS');
+        if (!hEl || !mEl || !sEl) { clearInterval(_jadwalCountdownInterval); return; }
+        if (diff <= 0) {
+          clearInterval(_jadwalCountdownInterval);
+          const blocks = document.getElementById('jdCdBlocks');
+          if (blocks) blocks.innerHTML = `<span class="jd-cd-done">✅ Ujian sedang berlangsung / sudah selesai</span>`;
+          return;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const days  = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins  = Math.floor((totalSec % 3600) / 60);
+        const secs  = totalSec % 60;
+        const blocks = document.getElementById('jdCdBlocks');
+        if (blocks && days > 0 && !document.getElementById('jdCdD')) {
+          blocks.insertAdjacentHTML('afterbegin',
+            `<div class="jd-cd-block"><div class="jd-cd-num" id="jdCdD">${String(days).padStart(2,'0')}</div><div class="jd-cd-lbl">hari</div></div>`);
+        }
+        const dEl = document.getElementById('jdCdD');
+        if (dEl) dEl.textContent = String(days).padStart(2,'0');
+        hEl.textContent = String(hours).padStart(2,'0');
+        mEl.textContent = String(mins).padStart(2,'0');
+        sEl.textContent = String(secs).padStart(2,'0');
+      }
+      tick();
+      _jadwalCountdownInterval = setInterval(tick, 1000);
+    }
+
+    function jdCopyZoom() {
+      if (!_jadwalZoomUrl) return;
+      navigator.clipboard.writeText(_jadwalZoomUrl).catch(() => {});
+      const btn = document.getElementById('jdCopyBtn');
+      if (!btn) return;
+      btn.classList.add('copied');
+      btn.innerHTML = '<svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Disalin!';
+      setTimeout(() => {
+        if (btn) {
+          btn.classList.remove('copied');
+          btn.innerHTML = '<svg width="12" height="12" fill="none" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/></svg> Salin';
+        }
+      }, 2500);
+    }
+
+    function jadwalAddToCalendar() {
+      if (!_jadwalExamDate) return;
+      const pad = n => String(n).padStart(2,'0');
+      const fmt = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+      const end = new Date(_jadwalExamDate.getTime() + 2 * 3600000);
+      const title = encodeURIComponent("Ujian Seminar Proposal");
+      const details = encodeURIComponent(_jadwalZoomUrl ? "Link: " + _jadwalZoomUrl : "");
+      const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(_jadwalExamDate)}/${fmt(end)}&details=${details}`;
+      window.open(gcal, '_blank', 'noopener,noreferrer');
+    }
+
+    // ── Modal Controls ──
+    function wpOpenJadwal() {
+      document.getElementById('wpJadwalOverlay').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function wpCloseJadwal(e) {
+      if (e && e.target !== document.getElementById('wpJadwalOverlay')) return;
+      if (_jadwalCountdownInterval) clearInterval(_jadwalCountdownInterval);
+      document.getElementById('wpJadwalOverlay').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    function wpOpenRevisi() {
+      document.getElementById('wpRevisiOverlay').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function wpCloseRevisi(e) {
+      if (e && e.target !== document.getElementById('wpRevisiOverlay')) return;
+      document.getElementById('wpRevisiOverlay').style.display = 'none';
+      document.body.style.overflow = '';
+      currentRevisionRequest = ''; selectedFields.clear();
+    }
+
+    // ── Revision Modal ──
+    function showRevisionModal(nim, nama, revisionRequest) {
+      currentRevisionRequest = revisionRequest;
+      document.getElementById('revisionNim').value     = nim;
+      document.getElementById('revisionNama').value    = nama;
+      document.getElementById('revisionRequest').value = revisionRequest;
+      document.getElementById('revisionFilesContainer').innerHTML = `
+        <div class="revision-file-item" id="fileItem_1">
+          <button type="button" class="remove-file-btn"
+            onclick="removeRevisionFile('fileItem_1')" style="display:none;">×</button>
+          <div class="mb-3">
+            <label class="form-label">File yang akan direvisi</label>
+            <select class="form-select revision-field" onchange="updateFileAccept(this)">
+              <option value="">Pilih file...</option>
+              <option value="khs">KHS (Kartu Hasil Studi)</option>
+<option value="kst">KST (Kartu Studi Tetap)</option>
+<option value="turnitin">Turnitin (Maks. 25%)</option>
+<option value="toefl">Sertifikat TOEFL</option>
+<option value="naskah">Naskah Seminar Proposal</option>
+<option value="ppt">PPT Presentasi</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">File Revisi</label>
+            <input type="file" class="form-control revision-file-input" required>
+            <small class="form-text text-muted">File lama akan otomatis diganti dengan yang baru</small>
+            <div class="file-type-info"></div>
+          </div>
+        </div>`;
+      fileCounter = 1; selectedFields.clear();
+      document.getElementById('addFileBtn').style.display = 'block';
+      wpOpenRevisi();
+    }
+
+    function addRevisionFile() {
+      const c = document.getElementById('revisionFilesContainer');
+      if (c.querySelectorAll('.revision-file-item').length >= 6) {
+  document.getElementById('addFileBtn').style.display = 'none'; return;
+}
+      fileCounter++;
+      const n = document.createElement('div');
+      n.className = 'revision-file-item'; n.id = `fileItem_${fileCounter}`;
+      n.innerHTML = `
+        <button type="button" class="remove-file-btn" onclick="removeRevisionFile('fileItem_${fileCounter}')">×</button>
+        <div class="mb-3">
+          <label class="form-label">File yang akan direvisi</label>
+          <select class="form-select revision-field" onchange="updateFileAccept(this)">
+            <option value="">Pilih file...</option>
+            <option value="khs">KHS (Kartu Hasil Studi)</option>
+<option value="kst">KST (Kartu Studi Tetap)</option>
+<option value="turnitin">Turnitin (Maks. 25%)</option>
+<option value="toefl">Sertifikat TOEFL</option>
+<option value="naskah">Naskah Seminar Proposal</option>
+<option value="ppt">PPT Presentasi</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">File Revisi</label>
+          <input type="file" class="form-control revision-file-input" required>
+          <small class="form-text text-muted">File lama akan otomatis diganti dengan yang baru</small>
+          <div class="file-type-info"></div>
+        </div>`;
+      c.appendChild(n);
+      if (c.querySelectorAll('.revision-file-item').length >= 6)
+  document.getElementById('addFileBtn').style.display = 'none';
+      updateSelectedFields();
+      setTimeout(() => n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    }
+
+    function removeRevisionFile(id) {
+      const item = document.getElementById(id);
+      if (item) {
+        const sel = item.querySelector('.revision-field');
+        if (sel && sel.value) selectedFields.delete(sel.value);
+        item.remove();
+        if (document.getElementById('revisionFilesContainer')
+      .querySelectorAll('.revision-file-item').length < 6)
+  document.getElementById('addFileBtn').style.display = 'block';
+        updateDropdownOptions();
+      }
+    }
+
+    function updateSelectedFields() {
+      selectedFields.clear();
+      document.querySelectorAll('.revision-field').forEach(s => { if (s.value) selectedFields.add(s.value); });
+    }
+
+    function updateDropdownOptions() {
+      const all = document.querySelectorAll('.revision-field');
+      all.forEach(s => {
+        const cv = s.value;
+        s.querySelectorAll('option').forEach(o => o.disabled = false);
+        all.forEach(os => {
+          if (os !== s && os.value) {
+            const opt = s.querySelector(`option[value="${os.value}"]`);
+            if (opt) opt.disabled = true;
+          }
+        });
+        if (cv && s.options[s.selectedIndex].disabled) {
+          s.value = '';
+          const fi = s.closest('.revision-file-item');
+          fi.querySelector('.revision-file-input').value = '';
+          fi.querySelector('.file-type-info').innerHTML = '';
+        }
+      });
+    }
+
+    // Tambahkan fungsi ini di bagian <script>
+function sanitizeDriveUrl(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    
+    // Buang parameter personal
+    ['ouid', 'rtpof', 'sd', 'authuser'].forEach(p => u.searchParams.delete(p));
+    
+    // ── Google Sheets: /edit → /preview (mode view tanpa bisa edit) ──
+    // ── Google Sheets: pakai viewer generik Drive, bukan editor Sheets ──
+    if (u.pathname.includes('/spreadsheets/d/')) {
+      const idMatch = u.pathname.match(/\/spreadsheets\/d\/([^/]+)/);
+      if (idMatch) return `https://drive.google.com/file/d/${idMatch[1]}/preview`;
+    }
+    
+    // ── Google Docs: /edit → /preview ──
+    if (u.pathname.includes('/document/d/')) {
+      u.pathname = u.pathname.replace(/\/(edit|view|preview)(\/.*)?$/, '/preview');
+      u.search = '';
+      return u.toString();
+    }
+    
+    // ── Google Drive file biasa: /view → pastikan /view?usp=sharing ──
+    if (u.pathname.includes('/file/d/')) {
+      u.pathname = u.pathname.replace(/\/(view|edit|preview)(\/.*)?$/, '/view');
+      u.search = '';
+      u.searchParams.set('usp', 'sharing');
+      return u.toString();
+    }
+    
+    return u.toString();
+  } catch (e) {
+    return url;
+  }
+}
+
+    function updateFileAccept(sel) {
+      const f  = sel.value;
+      const fi = sel.closest('.revision-file-item');
+      const inp  = fi.querySelector('.revision-file-input');
+      const info = fi.querySelector('.file-type-info');
+      const tot  = document.querySelectorAll('.revision-file-item').length;
+      const rb   = fi.querySelector('.remove-file-btn');
+      if (tot > 1) rb.style.display = 'block';
+      updateSelectedFields(); updateDropdownOptions();
+      if (f && revisionFileConfig[f]) {
+        const cfg = revisionFileConfig[f];
+        inp.setAttribute('accept', cfg.accept);
+        info.innerHTML = `<strong>Tipe file yang diterima:</strong> ${cfg.info}`;
+      } else { inp.removeAttribute('accept'); info.innerHTML = ''; }
+    }
+
+    // ── Submit Revisions ──
+    async function submitMultipleRevisions() {
+      const nim  = document.getElementById('revisionNim').value;
+      const nama = document.getElementById('revisionNama').value;
+      const rr   = currentRevisionRequest;
+      const fis  = document.querySelectorAll('.revision-file-item');
+      const ftu  = [], uF = new Set();
+
+      for (let i = 0; i < fis.length; i++) {
+        const it   = fis[i];
+        const fs   = it.querySelector('.revision-field');
+        const finp = it.querySelector('.revision-file-input');
+        const f = fs.value, file = finp.files[0];
+        if (!f) { Swal.fire({ icon:'warning', title:'Peringatan', text:`Item ${i+1}: Pilih jenis file!`, confirmButtonText:'OK' }); return; }
+        if (uF.has(f)) { Swal.fire({ icon:'error', title:'File Duplikat', text:`File "${f}" sudah dipilih!`, confirmButtonText:'OK' }); return; }
+        uF.add(f);
+        if (!file) { Swal.fire({ icon:'warning', title:'Peringatan', text:`Item ${i+1}: Pilih file revisi!`, confirmButtonText:'OK' }); return; }
+        if (revisionFileConfig[f]) {
+          const cfg = revisionFileConfig[f];
+          if (!validateFileType(file, cfg.accept)) { Swal.fire({ icon:'error', title:'Tipe File Tidak Sesuai', text:`Item ${i+1}: Format harus: ${cfg.accept}`, confirmButtonText:'OK' }); return; }
+          if (file.size > cfg.maxSize) { Swal.fire({ icon:'error', title:'File Terlalu Besar', text:`Item ${i+1}: Maks ${cfg.maxSize/(1024*1024)}MB. File Anda: ${(file.size/(1024*1024)).toFixed(2)}MB`, confirmButtonText:'OK' }); return; }
+        }
+        ftu.push({ field:f, file:file, index:i+1 });
+      }
+
+      if (ftu.length === 0) { Swal.fire({ icon:'warning', title:'Peringatan', text:'Tidak ada file yang dipilih!', confirmButtonText:'OK' }); return; }
+
+      const conf = await Swal.fire({
+        title: 'Konfirmasi Upload Revisi',
+        html: `Anda akan mengupload <strong>${ftu.length} file</strong><br><br>
+               <small><strong>PERHATIAN:</strong> Anda hanya dapat melakukan 1x submit untuk permintaan revisi ini.</small>`,
+        icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Upload Sekarang',
+        cancelButtonText: 'Batal', confirmButtonColor: '#d33', allowOutsideClick: false
+      });
+      if (!conf.isConfirmed) return;
+
+      Swal.fire({
+        imageUrl: "https://hukum.upnvj.ac.id/wp-content/uploads/2025/12/Progress-of-loading-hand.gif",
+        title: 'Mengupload File...',
+        html: `Memulai proses upload...<br>
+          <div class="progress mt-3" style="height:25px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+              role="progressbar" style="width:0%" id="uploadProgressBar">0%</div>
+          </div>
+          <p class="mt-2" id="uploadStatus">Persiapan...</p>`,
+        showConfirmButton: false, allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      const sb = document.getElementById('submitRevisionBtn'), ot = sb.innerHTML;
+      sb.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mengupload...';
+      sb.disabled = true;
+
+      try {
+        const res = [];
+        for (let i = 0; i < ftu.length; i++) {
+          const it  = ftu[i];
+          const prg = Math.round((i / ftu.length) * 100);
+          document.getElementById('uploadProgressBar').style.width  = prg + '%';
+          document.getElementById('uploadProgressBar').textContent  = prg + '%';
+          document.getElementById('uploadStatus').textContent       = `Mengupload ${it.field} (${i+1}/${ftu.length})...`;
+          const r = await uploadSingleFile(nim, nama, it.field, it.file, rr);
+          res.push(r);
+          const prg2 = Math.round(((i+1) / ftu.length) * 100);
+          document.getElementById('uploadProgressBar').style.width  = prg2 + '%';
+          document.getElementById('uploadProgressBar').textContent  = prg2 + '%';
+        }
+        document.getElementById('uploadProgressBar').style.width  = '100%';
+        document.getElementById('uploadProgressBar').textContent  = '100%';
+        document.getElementById('uploadStatus').textContent       = 'Menyelesaikan proses...';
+        const succ = res.filter(r => r && r.success);
+        const fail = res.filter(r => !r || !r.success);
+        Swal.close();
+        if (fail.length === 0) {
+          Swal.fire({ icon:'success', title:'Berhasil!',
+            html:`<strong>${succ.length} file</strong> berhasil diupload<br><br>
+                  <small>Anda tidak dapat mengupload revisi lagi untuk permintaan ini. Tunggu permintaan revisi berikutnya.</small>`,
+            confirmButtonText:'OK', timer:4000, timerProgressBar:true,
+            didClose:() => { wpCloseRevisi(); refreshData(); } });
+        } else if (succ.length > 0) {
+          Swal.fire({ icon:'warning', title:'Sebagian Berhasil',
+            html:`<strong>${succ.length} file</strong> berhasil, <strong>${fail.length} file</strong> gagal.`,
+            confirmButtonText:'OK', didClose:() => { wpCloseRevisi(); refreshData(); } });
+        } else {
+          Swal.fire({ icon:'error', title:'Semua Gagal', text:'Semua file gagal. Silakan coba lagi.', confirmButtonText:'OK' });
+        }
+      } catch (error) {
+        Swal.close();
+        Swal.fire({ icon:'error', title:'Terjadi Kesalahan', text:'Kesalahan saat upload: ' + error.message, confirmButtonText:'OK' });
+      } finally { sb.innerHTML = ot; sb.disabled = false; }
+    }
+
+    function uploadSingleFile(nim, nama, field, file, revisionRequest) {
+      return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const b64 = e.target.result.split(',')[1];
+          const fd  = new FormData();
+          fd.append('action','revisionFile'); fd.append('nim',nim); fd.append('nama',nama);
+          fd.append('field',field); fd.append('file',b64); fd.append('originalName',file.name);
+          fd.append('revisionRequest',revisionRequest);
+          fetch(POST_URL, { method:'POST', body:new URLSearchParams(fd) })
+            .then(r => r.json()).then(d => res(d)).catch(err => rej(err));
+        };
+        reader.onerror = () => rej(new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function validateFileType(file, acceptString) {
+      if (!acceptString) return true;
+      const exts = acceptString.split(',').map(e => e.trim().toLowerCase());
+      return exts.some(e => file.name.toLowerCase().endsWith(e));
+    }
+
+    // Taruh tepat sebelum baris fetchData(); di paling bawah
+document.getElementById('tableBody').addEventListener('click', function(e) {
+  const btn = e.target.closest('.btn-revisi-action');
+  if (!btn) return;
+  showRevisionModal(
+    btn.getAttribute('data-nim'),
+    btn.getAttribute('data-nama'),
+    btn.getAttribute('data-rval')
+  );
+});
+
+    // Init
+    fetchData();
+  </script>
+</body>
+</html>
